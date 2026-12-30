@@ -12,37 +12,36 @@ const CHIPS: Array<{
 }> = [
   {
     id: "guard",
-    label: "Gripper Guard on",
+    label: "Gripper Causal Guard",
     shortLabel: "Gripper Guard",
-    lead: "Closed-gripper subgoals stay intact.",
+    lead: "Completed closed-gripper subgoals retain full weight.",
     detail:
-      "Across Steps 110–200, sustained finger closure keeps full training weight, protecting the careful Step 175 burner seating pause.",
+      "Sustained finger closure across Steps 110 to 200 (6 or more frames) keeps 100% weight during the low-velocity burner seating pause at Step 175 on libero_10:08.",
   },
   {
     id: "naive",
-    label: "Naive stall cut",
+    label: "Naive Velocity Stall-Cut",
     shortLabel: "Naive Cut",
-    lead: "Low velocity is misread as hesitation.",
+    lead: "Velocity thresholding misreads precision seating as hesitation.",
     detail:
-      "Without proprioceptive guarding, velocity thresholding cuts at Step 175—eroding Subgoal 1 and dropping Target-4 by 5.0 pp.",
+      "Without proprioceptive guarding, stall cutting down-weights the pre-pause segment to 25% on GR00T-3B, eroding Subgoal 1 and dropping Target-4 Gen 2 success by 5.0 pp.",
   },
   {
     id: "cliff",
-    label: "Failure cliff split",
+    label: "Post-Divergence Cliff Split",
     shortLabel: "Failure Cliff",
-    lead: "Valid prefix anchored. Cliff repelled.",
+    lead: "Shared prefixes stay anchored while failure cliffs are isolated.",
     detail:
-      "Joint-trajectory divergence locates the missed grasp at Step 95—anchoring Steps 0–95 while pushing away only the failed grasp.",
+      "Standardized joint dispersion against archived successes detects failure divergence at t_div = 95 (Ep. 5) or t_div = 105 (Ep. 0, Ep. 12), anchoring [0, c_pre) and isolating [t_div, t_end).",
   },
 ]
 
 export function CloserLookSection() {
   const [mode, setMode] = useState<CloserMode>("guard")
-  const [stepIdx, setStepIdx] = useState<number>(6) // t=175 Seat Pause
+  const [stepIdx, setStepIdx] = useState<number>(6) // Step 175 Seat Pause
   const [cliffIdx, setCliffIdx] = useState<number>(0)
-  const [playing, setPlaying] = useState<boolean>(false)
 
-  // Preload all dual-camera rollout & cliff images
+  // Preload dual-camera frames once so clicking filmstrip frames is instant
   useEffect(() => {
     ;[
       ...ROLLOUT_STEPS.flatMap((s) => [s.agentviewSrc, s.wristSrc]),
@@ -53,42 +52,29 @@ export function CloserLookSection() {
     })
   }, [])
 
-  useEffect(() => {
-    if (!playing) return
-    const id = window.setInterval(() => {
-      if (mode === "cliff") {
-        setCliffIdx((prev) => (prev + 1) % FAILURE_CLIFFS.length)
-      } else {
-        setStepIdx((prev) => (prev + 1) % ROLLOUT_STEPS.length)
-      }
-    }, 950)
-    return () => window.clearInterval(id)
-  }, [playing, mode])
-
   const step = ROLLOUT_STEPS[stepIdx]
   const cliff = FAILURE_CLIFFS[cliffIdx]
   const activeChip = CHIPS.find((c) => c.id === mode) ?? CHIPS[0]
 
   const isNaiveAttenuated = mode === "naive" && step.step < 180
-  const weightVal = mode === "naive" ? step.naiveWeight : step.solverWeight
-
-  const progressFrac =
-    mode === "cliff"
-      ? cliffIdx / Math.max(1, FAILURE_CLIFFS.length - 1)
-      : stepIdx / Math.max(1, ROLLOUT_STEPS.length - 1)
+  const weightPct = Math.round((mode === "naive" ? step.naiveWeight : step.solverWeight) * 100)
 
   return (
-    <section id="closer" className="sm-look">
-      <div className="sm-look-band">
-        <div className="wrap">
-          <h2 className="hl-head rv">Take a closer look.</h2>
+    <section id="closer" className="sec bg-[var(--page)]">
+      <div className="wrap-mid">
+        <div className="max-w-[680px]">
+          <p className="eyebrow rv">Trajectory anatomy</p>
+          <h2 className="hl-head rv mt-2">Trajectory-level credit assignment</h2>
+          <p className="rv m-0 mt-4 text-[17px] leading-[1.55] text-[var(--ink2)]">
+            Inspect synchronized Agentview and Wrist frames from two-stage manipulation on{" "}
+            <span className="font-medium text-[var(--ink)]">libero_10:08</span>. Select any frame
+            below to compare proprioceptive guarding, naive stall cutting, and divergence splitting.
+          </p>
         </div>
-      </div>
 
-      <div className="sm-look-panel">
-        <div className="grid grid-cols-1 gap-8 px-[var(--gut)] pt-8 pb-[var(--sec)] lg:grid-cols-[310px_1fr] lg:gap-x-14 lg:pt-[72px] lg:pr-[max(var(--gut),calc(100%-var(--wide)))] lg:pl-12">
+        <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[310px_1fr] lg:gap-12">
           {/* Left column: 3 Expandable Cupertino + / × Chips (segmented pill on < lg) */}
-          <div className="flex flex-col gap-4 lg:self-center">
+          <div className="flex flex-col gap-4">
             <div
               className="mx-auto grid w-full max-w-[440px] grid-cols-3 rounded-full bg-[var(--fill)] p-1 lg:mx-0 lg:flex lg:max-w-none lg:flex-col lg:items-start lg:gap-2.5 lg:rounded-none lg:bg-transparent lg:p-0"
               role="group"
@@ -99,24 +85,21 @@ export function CloserLookSection() {
                 return (
                   <div
                     key={chip.id}
-                    className={`rounded-full transition-[background-color,box-shadow] duration-250 ease-[var(--ease)] lg:rounded-[28px] ${
+                    className={`rounded-full transition-[background-color,box-shadow] duration-200 ease-[var(--ease-out)] lg:rounded-[24px] ${
                       isOpen
-                        ? "bg-[var(--page)] shadow-[0_1px_4px_rgba(0,0,0,0.12)] lg:w-[310px] lg:bg-[var(--fill)] lg:shadow-none"
-                        : "bg-transparent lg:w-fit lg:bg-[var(--fill)]"
+                        ? "bg-[var(--page)] shadow-[0_1px_4px_rgba(0,0,0,0.12)] lg:w-[310px] lg:bg-[var(--band)] lg:shadow-none"
+                        : "bg-transparent lg:w-fit lg:bg-[var(--band)]"
                     }`}
                   >
                     <button
                       type="button"
                       aria-pressed={isOpen}
-                      onClick={() => {
-                        setMode(chip.id)
-                        setPlaying(false)
-                      }}
-                      className="flex min-h-[42px] w-full items-center justify-center gap-3 rounded-full border-0 bg-transparent px-2 text-center text-[13px] font-semibold tracking-[-0.01em] text-[var(--ink)] lg:min-h-[56px] lg:justify-start lg:px-4 lg:pr-6 lg:text-left lg:text-[17px]"
+                      onClick={() => setMode(chip.id)}
+                      className="flex min-h-[42px] w-full items-center justify-center gap-3 rounded-full border-0 bg-transparent px-2 text-center text-[13px] font-semibold tracking-[-0.01em] text-[var(--ink)] lg:min-h-[54px] lg:justify-start lg:px-4 lg:pr-6 lg:text-left lg:text-[16px]"
                     >
                       <span
                         aria-hidden="true"
-                        className="hidden size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--ink)] transition-transform duration-350 ease-[var(--ease)] lg:grid"
+                        className="hidden size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--ink)] transition-transform duration-300 ease-[var(--ease)] lg:grid"
                         style={{ transform: isOpen ? "rotate(45deg)" : "none" }}
                       >
                         <svg viewBox="0 0 10 10" width="10" height="10">
@@ -133,10 +116,8 @@ export function CloserLookSection() {
                     </button>
 
                     {isOpen ? (
-                      <p className="m-0 hidden px-6 pt-0 pb-5 pl-[52px] text-[15px] leading-[1.47] text-[var(--ink2)] lg:block">
-                        <strong className="font-semibold text-[var(--ink)]">
-                          {chip.lead}
-                        </strong>{" "}
+                      <p className="m-0 hidden px-5 pt-0 pb-5 pl-[52px] text-[14.5px] leading-[1.5] text-[var(--ink2)] lg:block">
+                        <strong className="font-semibold text-[var(--ink)]">{chip.lead}</strong>{" "}
                         {chip.detail}
                       </p>
                     ) : null}
@@ -145,44 +126,51 @@ export function CloserLookSection() {
               })}
             </div>
 
-            {/* Mobile description under segmented pill */}
             <p
               aria-live="polite"
-              className="mx-auto m-0 min-h-[4.4em] max-w-[44ch] text-center text-[15px] leading-[1.47] text-[var(--ink2)] lg:hidden"
+              className="mx-auto m-0 min-h-[4.4em] max-w-[44ch] text-center text-[14.5px] leading-[1.5] text-[var(--ink2)] lg:hidden"
             >
               <strong className="font-semibold text-[var(--ink)]">{activeChip.lead}</strong>{" "}
               {activeChip.detail}
             </p>
           </div>
 
-          {/* Right Stage: Real Synchronized Dual-Camera Cinema Stage + Timeline Rail */}
-          <div className="flex flex-col gap-6">
-            {/* Key legend */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-medium text-[var(--ink2)]">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="inline-flex items-center gap-1.5">
-                  <i className="inline-block size-3 rounded-full bg-[var(--blue)]" />
-                  Guarded / Anchored
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <i className="inline-block size-3 rounded-full bg-[var(--coral)]" />
-                  Repelled / Mis-Cut
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <i className="inline-block size-3 rounded-full bg-[var(--hair)]" />
-                  Excised Tail
-                </span>
+          {/* Right Stage: Native-Resolution Dual-Camera Pair + 1:1 Aligned Filmstrip */}
+          <div className="flex flex-col gap-5 rounded-[24px] bg-[var(--band)] p-5 sm:p-7">
+            {/* Status header */}
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h3 className="m-0 font-[family-name:var(--display)] text-[19px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+                  {mode === "cliff"
+                    ? `${cliff.label} (${cliff.stepLabel})`
+                    : `Step ${step.step} of 260: ${step.phase}`}
+                </h3>
+                <p className="m-0 mt-0.5 text-[13.5px] text-[var(--ink2)]">
+                  {mode === "cliff" ? cliff.failureMode : step.caption}
+                </p>
               </div>
-              <span className="tabular-nums font-mono text-[11px] tracking-[0.04em] text-[var(--ink)]">
+              <span
+                className="tabular-nums rounded-full px-3 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor:
+                    mode === "cliff" || isNaiveAttenuated
+                      ? "rgba(217, 56, 41, 0.12)"
+                      : "rgba(0, 113, 227, 0.1)",
+                  color:
+                    mode === "cliff" || isNaiveAttenuated ? "var(--coral)" : "var(--blue)",
+                }}
+              >
                 {mode === "cliff"
-                  ? `${cliff.label} · ${cliff.stepLabel}`
-                  : `Step ${step.step} / 260 · ${step.phase} · ${Math.round(weightVal * 100)}% weight`}
+                  ? `Divergence t_div = ${cliff.tDiv}`
+                  : isNaiveAttenuated
+                    ? `Attenuated (${weightPct}% weight)`
+                    : `Full weight (${weightPct}%)`}
               </span>
             </div>
 
-            {/* Dual-Camera Frame Pair */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
-              <div className="relative overflow-hidden rounded-[22px] bg-[var(--band)]">
+            {/* Native 1:1 224x224 Dual-Camera Pair (Zero upscaling blur, zero HUD pills on image) */}
+            <div className="grid grid-cols-2 justify-items-center gap-4 rounded-[20px] bg-[var(--page)] p-4 sm:gap-6 sm:p-6">
+              <figure className="m-0 flex w-full max-w-[224px] flex-col items-center gap-2">
                 <img
                   src={mode === "cliff" ? cliff.agentviewSrc : step.agentviewSrc}
                   alt={
@@ -192,14 +180,14 @@ export function CloserLookSection() {
                   }
                   width={224}
                   height={224}
-                  className="aspect-square h-auto w-full object-cover"
+                  className="aspect-square h-auto w-full rounded-[14px] object-cover"
                 />
-                <span className="tabular-nums absolute bottom-3 left-3 rounded-full bg-[rgba(29,29,31,0.78)] px-3 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-md">
-                  Agentview
-                </span>
-              </div>
+                <figcaption className="text-[12.5px] font-medium text-[var(--ink2)]">
+                  Third-person agentview (224×224)
+                </figcaption>
+              </figure>
 
-              <div className="relative overflow-hidden rounded-[22px] bg-[var(--band)]">
+              <figure className="m-0 flex w-full max-w-[224px] flex-col items-center gap-2">
                 <img
                   src={mode === "cliff" ? cliff.wristSrc : step.wristSrc}
                   alt={
@@ -209,181 +197,158 @@ export function CloserLookSection() {
                   }
                   width={224}
                   height={224}
-                  className="aspect-square h-auto w-full object-cover"
+                  className="aspect-square h-auto w-full rounded-[14px] object-cover"
                 />
-                <span
-                  className="tabular-nums absolute bottom-3 left-3 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-md"
-                  style={{
-                    backgroundColor:
-                      mode === "cliff" || isNaiveAttenuated
-                        ? "rgba(217, 56, 41, 0.9)"
-                        : "rgba(0, 113, 227, 0.9)",
-                  }}
-                >
+                <figcaption className="text-[12.5px] font-medium text-[var(--ink2)]">
+                  Ego-centric wrist view (
                   {mode === "cliff"
-                    ? `Push away (${cliff.tDiv}–${cliff.tEnd})`
-                    : isNaiveAttenuated
-                      ? "Mis-cut · 45% weight"
-                      : "Wrist · 100% weight"}
-                </span>
-              </div>
+                    ? `t_div = ${cliff.tDiv}`
+                    : step.gripper === 1
+                      ? "gripper closed"
+                      : "gripper open"}
+                  )
+                </figcaption>
+              </figure>
             </div>
 
-            {/* Synchronized Kinematic Signal Mini-Strip */}
-            <div className="rounded-[18px] bg-[var(--band)] px-4 py-3">
-              {mode === "cliff" ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[var(--ink)]">{cliff.failureMode}</span>
-                    <span className="tabular-nums font-mono text-[11px] text-[var(--coral)]">
-                      Keep prefix (0–{cliff.cPre}) · Fix cliff ({cliff.tDiv}–{cliff.tEnd}) · Trim
-                      tail ({cliff.tEnd}+)
-                    </span>
-                  </div>
+            {/* Interactive 1:1 Aligned Filmstrip (or 3-Episode Cliff Selector) */}
+            {mode === "cliff" ? (
+              <div className="flex flex-col gap-3">
+                <div
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+                  role="group"
+                  aria-label="Choose failed episode"
+                >
+                  {FAILURE_CLIFFS.map((item, idx) => {
+                    const active = idx === cliffIdx
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setCliffIdx(idx)}
+                        className="flex items-center gap-3 rounded-[16px] border-0 bg-[var(--page)] p-2.5 text-left transition-[box-shadow,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98]"
+                        style={{
+                          boxShadow: active
+                            ? "0 0 0 2px var(--coral)"
+                            : "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                        }}
+                      >
+                        <img
+                          src={item.agentviewSrc}
+                          alt=""
+                          width={56}
+                          height={56}
+                          className="size-12 shrink-0 rounded-[10px] object-cover"
+                        />
+                        <div className="min-w-0">
+                          <span className="block truncate text-[13px] font-semibold text-[var(--ink)]">
+                            {item.label}
+                          </span>
+                          <span className="tabular-nums block text-[12px] text-[var(--ink2)]">
+                            t_div = {item.tDiv}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* Symbolic 3-segment cliff partition bar */}
+                <div className="rounded-[16px] bg-[var(--page)] px-4 py-3">
                   <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--fill)]">
-                    <div
-                      className="h-full bg-[var(--blue)]"
-                      style={{ width: `${(cliff.cPre / cliff.length) * 100}%` }}
-                    />
-                    <div
-                      className="h-full bg-[var(--coral)]"
-                      style={{
-                        width: `${((cliff.tEnd - cliff.tDiv) / cliff.length) * 100}%`,
-                      }}
-                    />
+                    <div className="h-full w-[38%] bg-[var(--blue)]" />
+                    <div className="h-full w-[36%] bg-[var(--coral)]" />
                     <div className="h-full flex-1 bg-[var(--hair)]" />
                   </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink2)]">
+                    <span>
+                      <strong className="font-medium text-[var(--blue)]">Anchor [0, c_pre)</strong>{" "}
+                      valid approach
+                    </span>
+                    <span>
+                      <strong className="font-medium text-[var(--coral)]">
+                        Repel [t_div, t_end)
+                      </strong>{" "}
+                      starting at t = {cliff.tDiv}
+                    </span>
+                    <span>
+                      <strong className="font-medium text-[var(--ink)]">Excise [t_end, L)</strong>{" "}
+                      noisy tail
+                    </span>
+                  </div>
+                  <p className="m-0 mt-2 text-[13px] leading-[1.52] text-[var(--ink2)]">
+                    {cliff.description}
+                  </p>
                 </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-[var(--ink)]">{step.caption}</span>
-                  <span
-                    className="tabular-nums font-mono font-semibold"
-                    style={{
-                      color: isNaiveAttenuated ? "var(--coral)" : "var(--blue)",
-                    }}
-                  >
-                    {mode === "naive"
-                      ? isNaiveAttenuated
-                        ? "Naive cut strips Subgoal 1 (−5.0 pp T4)"
-                        : "Post-cut segment kept"
-                      : step.gripper === 1
-                        ? "Closed gripper ≥6 frames → Subgoal 1 protected"
-                        : "Open-hand transition"}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Apple Circular-Thumb Timeline Scrubber Rail (.rail) */}
-            <div className="pt-1">
-              <div className="mb-2 text-center font-[family-name:var(--display)] text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)] tabular-nums">
-                <span className="mr-2 text-[var(--ink2)]">
-                  {mode === "cliff" ? cliff.label : step.phase}
-                </span>
-                {mode === "cliff" ? `cliff at t = ${cliff.tDiv}` : `t = ${step.step}`}
               </div>
-
-              <div className="grid grid-cols-[44px_1fr] items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setPlaying((p) => !p)}
-                  aria-label={playing ? "Pause sequence" : "Play sequence"}
-                  className="grid size-[44px] place-items-center rounded-full border-0 bg-[var(--fill)] text-[var(--ink)] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-[var(--hair)] active:scale-[0.95]"
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div
+                  className="grid grid-cols-5 gap-2 sm:grid-cols-10"
+                  role="group"
+                  aria-label="Select rollout timestep"
                 >
-                  {playing ? (
-                    <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
-                      <path d="M3 2h2.8v10H3zM8.2 2H11v10H8.2z" fill="currentColor" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
-                      <path d="M3 1.5v11l9.5-5.5z" fill="currentColor" />
-                    </svg>
-                  )}
-                </button>
-
-                <div className="relative pt-4 pb-5">
-                  {/* Event marker labels above track */}
-                  <div className="pointer-events-none absolute top-0 right-3 left-3 flex justify-between text-[11px] font-semibold">
-                    {mode === "cliff" ? (
-                      <>
-                        <span className="text-[var(--blue)]">Ep. 5 (t=95)</span>
-                        <span className="text-[var(--coral)]">Ep. 0 (t=105)</span>
-                        <span className="text-[var(--coral)]">Ep. 12 (t=105)</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-[var(--ink2)]">Approach</span>
-                        <span className="text-[var(--blue)]">Grasp 110</span>
+                  {ROLLOUT_STEPS.map((s, idx) => {
+                    const active = idx === stepIdx
+                    const attenuated = mode === "naive" && s.step < 180
+                    const guarded = s.gripper === 1
+                    return (
+                      <button
+                        key={s.step}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setStepIdx(idx)}
+                        className="flex flex-col items-center gap-1 rounded-[12px] border-0 bg-[var(--page)] p-1.5 text-center transition-[box-shadow,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+                        style={{
+                          boxShadow: active
+                            ? `0 0 0 2px ${attenuated ? "var(--coral)" : "var(--blue)"}`
+                            : "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                        }}
+                      >
+                        <img
+                          src={s.agentviewSrc}
+                          alt=""
+                          width={72}
+                          height={72}
+                          className="aspect-square h-auto w-full rounded-[8px] object-cover"
+                        />
                         <span
+                          aria-hidden="true"
+                          className="block h-1.5 w-full rounded-full"
                           style={{
-                            color: mode === "naive" ? "var(--coral)" : "var(--blue)",
+                            backgroundColor: attenuated
+                              ? "var(--coral)"
+                              : guarded
+                                ? "var(--blue)"
+                                : "var(--hair)",
                           }}
-                        >
-                          Seat Pause 175
+                        />
+                        <span className="tabular-nums text-[11px] font-medium text-[var(--ink)]">
+                          t={s.step}
                         </span>
-                        <span className="text-[var(--ink2)]">Pot 2</span>
-                      </>
-                    )}
-                  </div>
+                      </button>
+                    )
+                  })}
+                </div>
 
-                  {/* Custom segmented progress track */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-[36px] right-3 left-3 h-[4px] overflow-hidden rounded-full bg-[var(--hair)]"
-                  >
-                    <div
-                      className="h-full origin-left bg-[var(--ink)]"
-                      style={{ transform: `scaleX(${progressFrac})` }}
-                    />
-                  </div>
-
-                  <input
-                    type="range"
-                    className="sm-rail-input"
-                    min={0}
-                    max={
-                      mode === "cliff"
-                        ? FAILURE_CLIFFS.length - 1
-                        : ROLLOUT_STEPS.length - 1
-                    }
-                    step={1}
-                    value={mode === "cliff" ? cliffIdx : stepIdx}
-                    aria-label={
-                      mode === "cliff"
-                        ? "Select failed cliff episode"
-                        : "Scrub rollout timestep"
-                    }
-                    onChange={(e) => {
-                      const v = Number(e.target.value)
-                      setPlaying(false)
-                      if (mode === "cliff") setCliffIdx(v)
-                      else setStepIdx(v)
-                    }}
-                  />
-
-                  {/* Monospace tick bar */}
-                  <div className="pointer-events-none absolute right-3 bottom-0 left-3 flex justify-between font-mono text-[10.5px] text-[var(--ink2)] tabular-nums">
-                    {mode === "cliff" ? (
-                      <>
-                        <span>Ep. 5</span>
-                        <span>Ep. 0</span>
-                        <span>Ep. 12</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>20</span>
-                        <span>85</span>
-                        <span>130</span>
-                        <span>175</span>
-                        <span>230</span>
-                        <span>260</span>
-                      </>
-                    )}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[var(--page)] px-4 py-2.5 text-[13px] text-[var(--ink2)]">
+                  <span>{step.note}</span>
+                  <div className="flex items-center gap-3 text-[12px]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <i className="inline-block size-2.5 rounded-full bg-[var(--blue)]" />
+                      Closed gripper guarded
+                    </span>
+                    {mode === "naive" ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <i className="inline-block size-2.5 rounded-full bg-[var(--coral)]" />
+                        25% mis-cut
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

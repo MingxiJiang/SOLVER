@@ -2,30 +2,30 @@ import { useEffect, useRef, useState } from "react"
 import { PAPER_META } from "@/data/solverData"
 
 const EXPLORE_LINKS = [
-  { href: "#highlights", label: "Highlights" },
-  { href: "#scaling", label: "4-Gen Scaling" },
-  { href: "#loop", label: "How it works" },
-  { href: "#closer", label: "Closer look" },
-  { href: "#cone", label: "Polar-Cone sandbox" },
-  { href: "#embodiments", label: "Three embodiments" },
-  { href: "#forensics", label: "Forgetting & tables" },
-  { href: "#why", label: "Why it works" },
-  { href: "#side", label: "Side by side" },
-  { href: "#faq", label: "Questions" },
-  { href: "#cite", label: "Paper and citation" },
+  { href: "#top", label: "Overview" },
+  { href: "#method", label: "Method: Three Operators" },
+  { href: "#closer", label: "Trajectory Credit Split" },
+  { href: "#cone", label: "Polar-Cone Geometry" },
+  { href: "#results", label: "Scaling & Ablations" },
+  { href: "#embodiments", label: "Embodiments & Backbones" },
+  { href: "#cite", label: "FAQ & Citation" },
 ] as const
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false)
+      if (e.key === "Escape") {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
     function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
@@ -46,40 +46,25 @@ export function Navbar() {
         Skip to content
       </a>
 
-      <nav className="sm-nav" aria-label="SOLVER navigation">
+      <nav ref={navRef} className="sm-nav" aria-label="SOLVER navigation">
         <a className="sm-nav-title" href="#top" translate="no">
           SOLVER
         </a>
 
-        <div className="relative" ref={menuRef}>
-          <button
-            type="button"
-            className="sm-pill sm-pill-out"
-            aria-expanded={open}
-            aria-controls="exploreMenu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            Explore
-          </button>
-
-          {open ? (
-            <div className="sm-explore-menu" id="exploreMenu" role="menu">
-              {EXPLORE_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="sm-pill sm-pill-out"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls="exploreMenu"
+          onClick={() => setOpen((v) => !v)}
+        >
+          Explore
+        </button>
 
         <a
-          className="sm-pill sm-pill-out hidden md:inline-flex"
+          className="sm-pill sm-pill-out"
           href={PAPER_META.arxivUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -88,7 +73,16 @@ export function Navbar() {
         </a>
 
         <a
-          className="sm-pill sm-pill-out hidden sm:inline-flex"
+          className="sm-pill sm-pill-out"
+          href={PAPER_META.codeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Code
+        </a>
+
+        <a
+          className="sm-pill sm-pill-solid"
           href={PAPER_META.pdfUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -96,9 +90,20 @@ export function Navbar() {
           Paper
         </a>
 
-        <a className="sm-pill sm-pill-solid" href="#closer">
-          Try it
-        </a>
+        {open ? (
+          <div className="sm-explore-menu" id="exploreMenu" role="menu">
+            {EXPLORE_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        ) : null}
       </nav>
     </>
   )

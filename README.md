@@ -20,7 +20,7 @@
 
 ## Highlights
 
-- **Collapse Diagnosis (Propositions 2.1–2.2):** Proves how *shared-prefix clipping asymmetry* and a *cross-generation reference-reset ratchet* compound shared-prefix erosion in outcome-broadcast VLA RL (`SimpleVLA-RL`, `FPO`, `Diffusion-DPO`).
+- **Collapse Diagnosis (Propositions 3.1–3.2):** Proves how *shared-prefix clipping asymmetry* and a *cross-generation reference-reset ratchet* compound shared-prefix erosion in outcome-broadcast VLA RL (`SimpleVLA-RL`, `FPO`, `Diffusion-DPO`).
 - **Three Scale-Free Operators in One Action-Expert LoRA:**
   1. **Trajectory-Divergence Splitting & Gripper Causal Guard:** Localizes post-divergence failure cliffs (`t_div`) in standardized proprioceptive coordinates across `7 / 12 / 14-DoF` arms while protecting closed-gripper multi-stage subgoals (`ω_t = 1`).
   2. **Empirical-Bayes Partition & Flow-ODE Grönwall Velocity Anchoring:** Separates Core Anchors from Frontiers, applies the automatic competence gate (`I_exp`), and bounds integrated `H`-step action-chunk drift via finite-`C_p` velocity anchoring.
@@ -43,7 +43,7 @@
 This repository hosts the interactive academic project website ([https://mingxijiang.github.io/SOLVER/](https://mingxijiang.github.io/SOLVER/)) built with Vite, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui—featuring:
 
 - **Interactive Polar-Cone Visualizer:** Drag a 360° new-skill gradient pull and compare **SOLVER (Cone + Cushion)**, **Edge Only**, and **Pairwise PCGrad** across 2-skill and 3-skill cones with live skill-health meters.
-- **Synchronized Dual-Camera Trajectory Lab:** Scrub real `MuJoCo` Agentview + Wrist frames from `libero_10:08` to inspect Gripper Guarding (`t = 20` to `260`) and failure divergence splitting (`t = 95 / 105`).
+- **Synchronized Dual-Camera Trajectory Filmstrip:** Inspect real `MuJoCo` Agentview and Wrist frames from `libero_10:08` (`t = 20` to `260`) for Gripper Causal Guarding alongside post-divergence failure cliffs (`t_div = 95 / 105`).
 - **Scrubbable 4-Generation Charts, Verified Tables & 7/12/14-DoF Multi-Camera Atlas:** Zero-CLS responsive layout verified across desktop and mobile viewports.
 
 ### Local Development

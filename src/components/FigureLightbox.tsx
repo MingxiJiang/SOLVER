@@ -26,7 +26,7 @@ export function FigureLightbox({ figure, onClose }: FigureLightboxProps) {
         {figure ? (
           <div className="flex flex-col gap-4">
             <DialogHeader className="pr-8">
-              <DialogTitle className="font-display text-lg font-medium text-foreground sm:text-xl">
+              <DialogTitle className="font-[family-name:var(--display)] text-lg font-semibold tracking-[-0.012em] text-foreground sm:text-xl">
                 {figure.title}
               </DialogTitle>
               <DialogDescription className="text-sm leading-relaxed text-muted-foreground">

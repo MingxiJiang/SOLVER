@@ -11,27 +11,44 @@ export function useReveal() {
       return
     }
 
+    const revealVisibleOrPassed = () => {
+      const cutoff = window.innerHeight * 0.98
+      for (const el of nodes) {
+        if (el.classList.contains("in")) continue
+        if (el.getBoundingClientRect().top < cutoff) {
+          el.classList.add("in")
+          observer.unobserve(el)
+        }
+      }
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             entry.target.classList.add("in")
             observer.unobserve(entry.target)
           }
         })
       },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -12px 0px" }
     )
 
     nodes.forEach((el) => {
-      const rect = el.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.96) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.98) {
         el.classList.add("in")
       } else {
         observer.observe(el)
       }
     })
 
-    return () => observer.disconnect()
+    window.addEventListener("scroll", revealVisibleOrPassed, { passive: true })
+    window.addEventListener("hashchange", revealVisibleOrPassed)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", revealVisibleOrPassed)
+      window.removeEventListener("hashchange", revealVisibleOrPassed)
+    }
   }, [])
 }

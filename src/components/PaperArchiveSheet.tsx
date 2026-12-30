@@ -24,6 +24,34 @@ interface PaperArchiveSheetProps {
   onOpenLightbox: (fig: LightboxFigure) => void
 }
 
+export const FIGURE_2_LIGHTBOX: LightboxFigure = {
+  title: "Figure 2 — The SOLVER Closed-Loop RSI Architecture",
+  caption:
+    "Operator 1 Gripper Guard & Divergence Splitting, Operator 2 Competence-Gated Velocity Anchoring, and Operator 3 Multi-Anchor Polar-Cone Dual-QP Consolidation.",
+  src: "./figures/fig2_architecture.png",
+  width: 1464,
+  height: 823,
+}
+
+const MAIN_PUB_FIGURES = PUBLICATION_FIGURES.filter((f) => f.category === "main").map((f) => ({
+  title: `${f.number} — ${f.title}`,
+  caption: f.caption,
+  src: f.src,
+  width: f.width,
+  height: f.height,
+}))
+
+const APPENDIX_PUB_FIGURES = PUBLICATION_FIGURES.filter((f) => f.category === "appendix").map(
+  (f) => ({
+    title: `${f.number} — ${f.title}`,
+    caption: f.caption,
+    src: f.src,
+    width: f.width,
+    height: f.height,
+  })
+)
+
+/** Strictly ordered Figure 1 through Figure 8 matching SOLVER_preprint.pdf */
 const ALL_ARCHIVE_FIGURES: LightboxFigure[] = [
   {
     title: "Figure 1 — Overview of SOLVER for 1-Shot VLA Recursive Self-Improvement",
@@ -33,29 +61,17 @@ const ALL_ARCHIVE_FIGURES: LightboxFigure[] = [
     width: 1464,
     height: 841,
   },
+  FIGURE_2_LIGHTBOX,
+  ...MAIN_PUB_FIGURES,
   {
-    title: "Figure 2 — The SOLVER Closed-Loop RSI Architecture",
-    caption:
-      "Stage-1 Gripper Guard & Divergence Splitting, Stage-2 Competence-Gated Velocity Anchoring, and Stage-3 Multi-Anchor Polar-Cone Dual-QP Consolidation.",
-    src: "./figures/fig2_architecture.png",
-    width: 1464,
-    height: 823,
-  },
-  ...PUBLICATION_FIGURES.map((f) => ({
-    title: `${f.number} — ${f.title}`,
-    caption: f.caption,
-    src: f.src,
-    width: f.width,
-    height: f.height,
-  })),
-  {
-    title: "Figure A1 — Multi-Camera Observation Atlas (7 / 12 / 14-DoF)",
+    title: "Figure 5 — Multi-Camera Observation Atlas (7 / 12 / 14-DoF)",
     caption:
       "Representative synchronized multi-camera observations across Franka LIBERO-10, PandaOmron RoboCasa365 stereo views, and 14-DoF Aloha RoboTwin 2.0.",
     src: "./figures/figA1_camera_atlas.png",
     width: 1464,
     height: 697,
   },
+  ...APPENDIX_PUB_FIGURES,
 ]
 
 export function PaperArchiveSheet({
@@ -78,8 +94,8 @@ export function PaperArchiveSheet({
               Complete Paper Tables &amp; Figures
             </DialogTitle>
             <DialogDescription className="text-[14px] text-[var(--ink2)]">
-              Every multi-seed progression, causal ablation, paired McNemar statistic, and
-              high-resolution publication figure from the SOLVER preprint.
+              Main benchmark tables (Tables 1–3 with causal ablations) and all 8 publication figures
+              from the SOLVER preprint.
             </DialogDescription>
           </DialogHeader>
 
@@ -91,7 +107,7 @@ export function PaperArchiveSheet({
                 aria-pressed={section === "tables"}
                 onClick={() => setSection("tables")}
               >
-                Full Benchmark Tables (4)
+                Benchmark Tables (Tables 1–3)
               </button>
               <button
                 type="button"
@@ -99,7 +115,7 @@ export function PaperArchiveSheet({
                 aria-pressed={section === "figures"}
                 onClick={() => setSection("figures")}
               >
-                Paper Figures (8)
+                Paper Figures (1–8)
               </button>
             </div>
 
@@ -109,8 +125,9 @@ export function PaperArchiveSheet({
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={tableId === t.id}
                     onClick={() => setTableId(t.id)}
-                    className="rounded-full border-0 px-3 py-1.5 text-xs font-medium transition-[background-color,color] duration-150"
+                    className="min-h-[36px] rounded-full border-0 px-3.5 text-xs font-medium transition-[background-color,color] duration-150"
                     style={{
                       backgroundColor:
                         tableId === t.id ? "var(--ink)" : "var(--band)",
@@ -208,28 +225,24 @@ export function PaperArchiveSheet({
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {ALL_ARCHIVE_FIGURES.map((fig) => (
-                <div
+                <button
                   key={fig.title}
-                  className="flex flex-col justify-between gap-3 rounded-[18px] border border-[var(--hair)] bg-[var(--page)] p-4"
+                  type="button"
+                  onClick={() => onOpenLightbox(fig)}
+                  className="group flex flex-col justify-between gap-3 rounded-[18px] border border-[var(--hair)] bg-[var(--page)] p-4 text-left transition-[border-color,background-color] duration-150 hover:border-[var(--ink2)] hover:bg-[var(--band)]/30"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="m-0 text-[13.5px] font-semibold text-[var(--ink)]">
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-[var(--ink)]">
                       {fig.title}
-                    </h4>
-                    <button
-                      type="button"
-                      aria-label={`Expand ${fig.title}`}
-                      onClick={() => onOpenLightbox(fig)}
-                      className="grid size-8 shrink-0 place-items-center rounded-full border-0 bg-[var(--band)] text-[var(--ink)] hover:bg-[var(--fill)]"
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--band)] text-[var(--ink)] transition-colors group-hover:bg-[var(--fill)]"
                     >
-                      <Maximize2 aria-hidden="true" className="size-3.5" />
-                    </button>
+                      <Maximize2 className="size-3.5" />
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLightbox(fig)}
-                    className="block w-full overflow-hidden rounded-[12px] border border-[var(--fill)] bg-white p-1 text-left"
-                  >
+                  <div className="w-full overflow-hidden rounded-[12px] border border-[var(--fill)] bg-white p-1">
                     <img
                       src={fig.src}
                       alt={fig.title}
@@ -238,11 +251,11 @@ export function PaperArchiveSheet({
                       loading="lazy"
                       className="h-auto w-full rounded-[8px]"
                     />
-                  </button>
-                  <p className="m-0 text-xs leading-relaxed text-[var(--ink2)]">
+                  </div>
+                  <span className="text-xs leading-relaxed text-[var(--ink2)]">
                     {fig.caption}
-                  </p>
-                </div>
+                  </span>
+                </button>
               ))}
             </div>
           )}
