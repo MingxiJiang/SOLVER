@@ -8,13 +8,7 @@ import {
   PAPER_META,
 } from "@/data/solverData"
 
-interface FaqAndCitationSectionProps {
-  onOpenArchive: () => void
-}
-
-export function FaqAndCitationSection({
-  onOpenArchive,
-}: FaqAndCitationSectionProps) {
+export function FaqAndCitationSection() {
   const [openIndices, setOpenIndices] = useState<Set<number>>(() => new Set())
   const [copied, setCopied] = useState(false)
 
@@ -53,20 +47,6 @@ export function FaqAndCitationSection({
     }
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2000)
-  }
-
-  function handleDownloadBib() {
-    const blob = new Blob([BIBTEX_CITATION + "\n"], {
-      type: "application/x-bibtex;charset=utf-8",
-    })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "solver2026.bib"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
   }
 
   return (
@@ -212,20 +192,6 @@ export function FaqAndCitationSection({
             >
               Paper PDF
             </a>
-            <button
-              type="button"
-              onClick={onOpenArchive}
-              className="inline-flex h-[44px] min-w-[116px] items-center justify-center rounded-full border border-[var(--hair)] bg-transparent px-6 text-[16px] text-[var(--ink)] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-[var(--band)] active:scale-[0.97]"
-            >
-              Tables &amp; Figures
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadBib}
-              className="inline-flex h-[44px] min-w-[116px] items-center justify-center rounded-full border border-[var(--hair)] bg-transparent px-6 text-[16px] text-[var(--ink)] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-[var(--band)] active:scale-[0.97]"
-            >
-              Download .bib
-            </button>
           </div>
 
           <div className="rv mx-auto mt-14 max-w-[760px] rounded-[18px] bg-[var(--band)] p-5 text-left sm:p-7">

@@ -41,7 +41,7 @@ export default function App() {
         <ForensicsSection onOpenArchive={() => setArchiveOpen(true)} />
         <WhyItWorksCarousel />
         <SideBySideSection onOpenArchive={() => setArchiveOpen(true)} />
-        <FaqAndCitationSection onOpenArchive={() => setArchiveOpen(true)} />
+        <FaqAndCitationSection />
       </main>
 
       <PaperArchiveSheet
