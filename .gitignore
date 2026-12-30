@@ -1,6 +1,12 @@
-node_modules
-dist
-dist-ssr
-*.local
+# OS & editor files
 .DS_Store
-out
+*.swp
+
+# Python / ML artifacts
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+wandb/
+outputs/
+checkpoints/
