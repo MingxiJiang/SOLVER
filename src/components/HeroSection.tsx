@@ -47,15 +47,17 @@ export function HeroSection() {
         <p className="eyebrow rv" translate="no">
           SOLVER
         </p>
-        <h1 className="hx rv">
-          Keep what you know.{" "}
-          <br />
-          Fix as you go.
+        <h1 className="rv m-0">
+          <span className="hx block">
+            Keep What You Know,{" "}
+            <br />
+            Fix As You Go
+          </span>
+          <span className="sr-only">: </span>
+          <span className="mx-auto mt-5 block max-w-[44ch] font-[family-name:var(--display)] text-[20px] leading-[1.32] font-semibold tracking-[-0.012em] text-[var(--ink2)] text-balance sm:mt-6 sm:text-[28px] sm:leading-[1.24]">
+            Evolving Vision-Language-Action Models Beyond Demonstrations
+          </span>
         </h1>
-        <p className="rv mx-auto mt-5 max-w-[44ch] text-[17px] leading-[1.47] text-[var(--ink)] sm:mt-6 sm:text-[21px] sm:leading-[1.38]">
-          Generalist Vision-Language-Action policies that evolve from binary outcomes—at{" "}
-          <span className="tabular-nums">1.0×</span> inference.
-        </p>
       </div>
 
       {/* Cupertino 2:1 Hero Stage */}
