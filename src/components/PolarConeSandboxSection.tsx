@@ -580,30 +580,51 @@ export function PolarConeSandboxSection() {
       y: (gPosTip.y + gPerpTip.y) / 2,
     }
 
-    // Smart non-colliding label anchors clamped inside [20..W-20, 26..H-16]
-    const clampX = (x: number, pad = 74) => Math.max(pad, Math.min(W - pad, x))
+    // Anchor-aware label clamping so text never clips at SVG left/right edges at any angle
+    const clampAnchorX = (x: number, anchor: "start" | "end", textWidth: number) =>
+      anchor === "start"
+        ? Math.max(14, Math.min(W - textWidth - 14, x))
+        : Math.max(textWidth + 14, Math.min(W - 14, x))
     const clampY = (y: number, padTop = 26, padBot = 16) =>
       Math.max(padTop, Math.min(H - padBot, y))
 
     const frontierOnRight = gPosTip.x >= origin2d.x - 6
+    const frontierNearLeftEdge = !frontierOnRight && gPosTip.x < 156
+    const frontierAnchor: "start" | "end" =
+      frontierOnRight || frontierNearLeftEdge ? "start" : "end"
+    const frontierRawX = frontierNearLeftEdge
+      ? Math.max(14, gPosTip.x - 20)
+      : gPosTip.x + (frontierOnRight ? 16 : -16)
     const frontierLabel = {
-      x: clampX(gPosTip.x + (frontierOnRight ? 16 : -16), 92),
-      y: clampY(rawOutside3 ? gPosTip.y + 24 : gPosTip.y - 18),
-      anchor: (frontierOnRight ? "start" : "end") as "start" | "end",
+      x: clampAnchorX(frontierRawX, frontierAnchor, 134),
+      y: clampY(rawOutside3 ? gPosTip.y + (frontierNearLeftEdge ? 26 : 24) : gPosTip.y - 18),
+      anchor: frontierAnchor,
     }
 
     const activeOnRight = activeTip.x >= origin2d.x - 10
+    const activeNearLeftEdge = !activeOnRight && activeTip.x < 192
+    const activeAnchor: "start" | "end" =
+      activeOnRight || activeNearLeftEdge ? "start" : "end"
+    const activeRawX = activeNearLeftEdge
+      ? Math.max(14, activeTip.x - 36)
+      : activeTip.x + (activeOnRight ? 18 : -18)
     const activeLabel = {
-      x: clampX(activeTip.x + (activeOnRight ? 18 : -18), 96),
+      x: clampAnchorX(activeRawX, activeAnchor, 174),
       y: clampY(activeTip.y - 14),
-      anchor: (activeOnRight ? "start" : "end") as "start" | "end",
+      anchor: activeAnchor,
     }
 
     const dropOnRight = dropMid.x >= origin2d.x
+    const dropNearLeftEdge = !dropOnRight && dropMid.x < 144
+    const dropAnchor: "start" | "end" =
+      dropOnRight || dropNearLeftEdge ? "start" : "end"
+    const dropRawX = dropNearLeftEdge
+      ? Math.max(14, dropMid.x - 28)
+      : dropMid.x + (dropOnRight ? 12 : -12)
     const dropLabel = {
-      x: clampX(dropMid.x + (dropOnRight ? 12 : -12), 78),
+      x: clampAnchorX(dropRawX, dropAnchor, 124),
       y: clampY(dropMid.y - 10),
-      anchor: (dropOnRight ? "start" : "end") as "start" | "end",
+      anchor: dropAnchor,
     }
 
     // Enforce clear vertical spacing between labels on the same side
